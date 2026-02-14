@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.title}">Product Detail</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-shop"></i> Internet Shop
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" href="/admin/home">Admin Panel</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" href="/login">Login</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" href="/register">Register</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-link nav-link">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-5">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/category/{id}(id=${product.categoryId})}" th:text="${product.categoryName}"></a></li>
+                <li class="breadcrumb-item active" th:text="${product.title}"></li>
+            </ol>
+        </nav>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div th:if="${imagePath}" class="card-body text-center bg-light">
+                        <img th:src="${imagePath}" th:alt="${product.title}" class="img-fluid" style="max-height: 500px;">
+                    </div>
+                    <div th:unless="${imagePath}" class="card-body text-center bg-light" style="min-height: 500px; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-image fs-1 text-muted"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h1 th:text="${product.title}"></h1>
+                <p class="h3 text-primary mb-3" th:text="'$' + ${product.price}"></p>
+                <p class="text-muted mb-3" th:text="'Category: ' + ${product.categoryName}"></p>
+                <hr>
+                <h5>Description</h5>
+                <p th:text="${product.description}"></p>
+            </div>
+        </div>
+
+        <hr class="my-5">
+
+        <div class="row">
+            <div class="col-12">
+                <h3 class="mb-4">Comments</h3>
+                
+                <div th:if="${isAuthenticated}" class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Add a Comment</h5>
+                        <form th:action="@{/product/{id}/comment(id=${product.id})}" th:object="${comment}" method="post">
+                            <div class="mb-3">
+                                <textarea class="form-control" th:field="*{comment}" rows="3" placeholder="Write your comment..." required></textarea>
+                                <div th:if="${#fields.hasErrors('comment')}" class="text-danger">
+                                    <small th:errors="*{comment}"></small>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Submit Comment</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div th:unless="${isAuthenticated}" class="alert alert-info">
+                    <a th:href="@{/login}">Login</a> to add a comment.
+                </div>
+
+                <div th:each="comment : ${comments}" class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong th:text="${comment.userName} + ' ' + ${comment.userSurname}"></strong>
+                                <small class="text-muted ms-2" th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}"></small>
+                            </div>
+                        </div>
+                        <p class="mb-0" th:text="${comment.comment}"></p>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(comments)}" class="text-center py-4">
+                    <i class="bi bi-chat-left-text fs-1 text-muted"></i>
+                    <p class="text-muted mt-3">No comments yet. Be the first to comment!</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
